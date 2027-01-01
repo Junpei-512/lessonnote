@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title th:text="${student.name} + ' さん | おとのレッスンノート'">生徒詳細</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+<main class="container">
+  <p class="eyebrow">STUDENT PROFILE</p><h1 th:text="|${student.name} さん|">生徒</h1>
+  <div class="alert alert-success" th:if="${message}" th:text="${message}"></div><div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+  <div class="content-grid">
+    <section class="card">
+      <div class="section-heading"><div><p class="eyebrow">ENROLLMENTS</p><h2>受講コース</h2></div></div>
+      <div th:if="${#lists.isEmpty(enrollments)}" class="empty-state">受講コースがありません。</div>
+      <article class="course-card" th:each="e : ${enrollments}">
+        <div><span class="instrument-badge">♫</span><strong th:text="${e.instrument_name}">ピアノ</strong><p class="muted small" th:text="|担当 ${e.teacher_name} ・ レベル ${e.level}|"></p></div>
+        <a class="button button-primary button-small" th:href="@{/enrollments/{id}/lessons/new(id=${e.id})}">＋ 記録</a>
+      </article>
+      <details class="details-form" th:if="${userRole == 'ADMIN'}"><summary>コースを追加</summary>
+        <form th:action="@{/admin/enrollments}" method="post" class="stack">
+          <input type="hidden" name="studentId" th:value="${student.id}">
+          <label>楽器<select name="instrumentId" required><option value="">選択</option><option th:each="i : ${instruments}" th:value="${i.id}" th:text="${i.name}"></option></select></label>
+          <label>担当講師<select name="teacherId" required><option value="">選択</option><option th:each="t : ${teachers}" th:value="${t.id}" th:text="${t.name}"></option></select></label>
+          <label>レベル<select name="level"><option value="1">入門</option><option value="2">初級</option><option value="3">初中級</option><option value="4">中級</option><option value="5">上級</option></select></label>
+          <button class="button button-secondary" type="submit">コースを追加</button>
+        </form>
+      </details>
+    </section>
+    <section class="card">
+      <div class="section-heading"><div><p class="eyebrow">LESSON HISTORY</p><h2>レッスン記録</h2></div></div>
+      <div class="empty-state" th:if="${#lists.isEmpty(lessons)}">記録はまだありません。</div>
+      <a class="history-row" th:each="lesson : ${lessons}" th:href="@{/lessons/{id}(id=${lesson.id})}">
+        <span class="date-tile"><span th:text="${#strings.substring(lesson.lesson_at, 5, 10)}">01-01</span><b th:text="${#strings.substring(lesson.lesson_at, 11, 16)}">10:00</b></span>
+        <span class="list-main"><strong th:text="${lesson.instrument_name}">ピアノ</strong><span th:text="${#strings.abbreviate(lesson.instruction, 60)}">内容</span></span>
+        <span class="rating-text" th:text="|★ ${lesson.overall_rating}/5|">★ 4/5</span><span class="status-pill" th:text="${lesson.status == 'PUBLISHED' ? '公開' : '下書き'}">公開</span>
+      </a>
+    </section>
+  </div>
+</main>
+</body>
+</html>

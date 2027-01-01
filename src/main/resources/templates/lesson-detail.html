@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>レッスン記録 | おとのレッスンノート</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+<main class="container narrow">
+  <a class="back-link" th:if="${userRole == 'STUDENT' or userRole == 'GUARDIAN'}" th:href="@{/my}">← マイページへ</a>
+  <a class="back-link" th:unless="${userRole == 'STUDENT' or userRole == 'GUARDIAN'}" th:href="@{/students/{id}(id=${lesson.student_id})}">← 生徒詳細へ</a>
+  <div class="lesson-title">
+    <div><p class="eyebrow" th:text="${lesson.instrument_name}">ピアノ</p><h1>レッスン記録</h1><p class="lead" th:text="|${lesson.student_name} さん ・ ${lesson.lesson_at}|">生徒 ・ 日時</p></div>
+    <span class="status-pill" th:text="${lesson.status == 'PUBLISHED' ? '公開済み' : '下書き'}">公開</span>
+  </div>
+  <section class="card">
+    <div class="rating-hero"><div><span class="eyebrow">OVERALL RATING</span><div class="big-rating" th:text="|${lesson.overall_rating} / 5|">4 / 5</div></div><p th:if="${lesson.overall_comment}" th:text="${lesson.overall_comment}">コメント</p></div>
+    <p class="muted" th:text="|講師: ${lesson.teacher_name}|"></p>
+    <h2>指導内容</h2><p class="preserve-lines" th:text="${lesson.instruction}">指導内容</p>
+    <h2>次回までの課題</h2><blockquote th:text="${lesson.homework}">課題</blockquote>
+    <p th:if="${lesson.homework_result != null}" class="muted" th:text="|前回の課題達成度: ${lesson.homework_result == 1 ? '未着手' : (lesson.homework_result == 2 ? '一部できた' : 'できた')}|"></p>
+    <div th:if="${lesson.change_note}" class="callout"><strong>前回からの変化</strong><p class="preserve-lines" th:text="${lesson.change_note}"></p></div>
+    <div th:if="${userRole == 'ADMIN' or userRole == 'TEACHER'}" class="callout private-note"><strong>講師用メモ・非公開</strong><p class="preserve-lines" th:text="${lesson.private_note ?: '（なし）'}"></p></div>
+  </section>
+  <section class="card">
+    <p class="eyebrow">REPERTOIRE</p><h2>演奏した曲</h2>
+    <article class="piece-result" th:each="piece : ${pieces}">
+      <div class="section-heading"><div><strong th:text="${piece.title}">曲名</strong><p class="muted small" th:text="${piece.composer ?: '作曲者不明'}">作曲者</p></div><span class="rating-text" th:text="|★ ${piece.rating}/5|">★4/5</span></div>
+      <div class="progress-label"><span>仕上がり度</span><strong th:text="|${piece.progress}%|">50%</strong></div><div class="progress-track"><span th:style="|width:${piece.progress}%|"></span></div>
+      <p class="muted" th:if="${piece.comment}" th:text="${piece.comment}"></p>
+    </article>
+    <div class="skill-list" th:if="${!#lists.isEmpty(skills)}"><h3>項目別評価</h3><div class="skill-row" th:each="skill : ${skills}"><span th:text="${skill.name}">読譜</span><strong th:text="|${skill.score} / 5|">4/5</strong></div></div>
+  </section>
+  <section class="card" th:if="${!#lists.isEmpty(previous)}">
+    <p class="eyebrow">CONTINUITY</p><h2>前回からのつながり</h2>
+    <div class="compare-grid"><div><span class="muted small" th:text="|前回の課題 ・ ${previous[0].lesson_at}|">前回</span><p th:text="${previous[0].homework}">課題</p></div><div><span class="muted small">今回の指導内容</span><p th:text="${lesson.instruction}">指導</p></div></div>
+  </section>
+  <section class="card">
+    <p class="eyebrow">PROGRESS</p><h2>全体評価の推移</h2>
+    <p class="muted small">直近の公開済み記録。前回がない場合は比較していません。</p>
+    <div class="rating-chart" role="img" aria-label="全体評価の推移">
+      <div class="chart-column" th:each="point, stat : ${history}">
+        <span class="chart-score" th:text="${point.overall_rating}">4</span>
+        <div class="chart-bar-wrap"><span class="chart-bar" th:style="|height:${point.overall_rating * 20}%|"></span></div>
+        <small th:text="${#strings.substring(point.lesson_at, 5, 10)}">01-01</small>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>
